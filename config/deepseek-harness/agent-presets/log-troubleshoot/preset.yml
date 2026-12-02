@@ -1,0 +1,3 @@
+name: Log troubleshoot
+description: Open log investigator — es_cli (Elastic CLI) plus bash; you design ES|QL. No web search, subagents, or sandbox recap.
+order: 0

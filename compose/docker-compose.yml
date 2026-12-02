@@ -1,0 +1,31 @@
+# Root Compose project for the local agent lab.
+#
+# What this file does:
+#   - Names the project (docker compose ps shows "local-kibana-lab")
+#   - Pulls in one YAML per service via `include` (Compose v2.20+)
+#   - Declares the shared Docker network and persistent volumes
+#
+# What this file does NOT do:
+#   - Start containers by itself — use ../scripts/compose-up.sh
+#   - Define passwords — those come from the lab stack.env (see stack.env.example)
+#
+# Env file: ../stack.env (see ../stack.env.example) — not the sibling lab copy.
+# Harness bind mounts use paths relative to compose/deepseek-harness.yaml (repo root = ..).
+# compose-up.sh still exports LAB_DIR / AGENTS_DIR for compatibility; not required for volumes.
+
+name: local-kibana-lab
+
+include:
+  - path: elasticsearch.yaml # Log store + ES|QL API
+  - path: kibana.yaml # UI on top of Elasticsearch
+  - path: ollama.yaml # Local open-weights LLM server
+  - path: deepseek-harness.yaml # Agent orchestrator (dsh web UI)
+
+networks:
+  elastic-local:
+    # Fixed name so other tools (legacy start.sh) can attach the same network if needed
+    name: ${DOCKER_NETWORK:-elastic-local}
+
+volumes:
+  es-data: # Elasticsearch index data survives container recreate
+  ollama-data: # Downloaded models survive container recreate

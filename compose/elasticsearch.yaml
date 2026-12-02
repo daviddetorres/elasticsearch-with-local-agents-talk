@@ -1,0 +1,38 @@
+# Elasticsearch — single-node cluster for local development.
+#
+# Role in the stack:
+#   - Stores log documents (bench-case-* via scripts/load_benchmark_cases.py)
+#   - Serves ES|QL via POST /_query (harness tools and Elastic CLI hit this)
+#
+# Host access: 127.0.0.1:${ES_PORT} → elastic user / ELASTIC_PASSWORD
+# In-network access (from Kibana, harness): http://elasticsearch:9200
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${STACK_VERSION:-9.5.0}
+    container_name: ${ES_CONTAINER:-es-for-kibana}
+    networks:
+      - elastic-local
+    ports:
+      # Bind localhost only — not exposed on all interfaces
+      - "127.0.0.1:${ES_PORT:-9200}:9200"
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false" # Plain HTTP for local dev
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-changeme}
+      xpack.license.self_generated.type: trial
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    healthcheck:
+      # compose-up waits for ES before setting kibana_system password and starting Kibana
+      test:
+        [
+          "CMD-SHELL",
+          "curl -sf -u elastic:${ELASTIC_PASSWORD:-changeme} http://127.0.0.1:9200/_cluster/health || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+    volumes:
+      - es-data:/usr/share/elasticsearch/data

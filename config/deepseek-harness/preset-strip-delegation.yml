@@ -1,0 +1,7 @@
+# Disable unused shipped presets (lab uses log-troubleshoot only).
+- id: preset-minimal
+  name: '@deepseek-ai/dsh-agent-preset'
+  disabled: true
+- id: preset-cordis
+  name: '@deepseek-ai/dsh-agent-preset'
+  disabled: true

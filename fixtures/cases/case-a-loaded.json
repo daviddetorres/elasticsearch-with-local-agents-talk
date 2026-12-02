@@ -1,0 +1,33 @@
+{
+  "case_id": "a",
+  "index": "bench-case-a",
+  "doc_count": 151,
+  "spec": {
+    "case_id": "a",
+    "title": "Shop \u2192 cart \u2192 cart-db cascade (503 logged by cart consumer)",
+    "index": "bench-case-a",
+    "data_view_name": "Lab Case A \u2014 cart-db outage",
+    "services": [
+      "shop",
+      "cart",
+      "cart-db"
+    ],
+    "root_cause_service": "cart-db",
+    "symptom_services": [
+      "cart",
+      "shop"
+    ],
+    "correct_answer": "cart-db",
+    "logging_model": "cart-db is unresponsive and does not emit ERROR 503; cart logs 503 when calls to cart-db fail; shop logs 502/504 when cart fails.",
+    "discoverable_signals": [
+      "cart ERROR rows have response.status_code 503 and message text naming cart-db upstream",
+      "shop ERROR rows reference cart dependency, not cart-db directly",
+      "cart-db may stop INFO health traffic during outage; no cart-db ERROR 503 burst"
+    ],
+    "expected_error_count_min": {
+      "cart": 10,
+      "shop": 5,
+      "cart-db": 0
+    }
+  }
+}

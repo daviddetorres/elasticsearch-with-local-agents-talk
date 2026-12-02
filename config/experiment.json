@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "deepseek_harness": {
+    "description": "DeepSeek Harness (@deepseek-ai/dsh) + Ollama + local ES/Kibana",
+    "dsh_home": ".dsh-benchmark",
+    "dsh_profile": "headless",
+    "models": [
+      "llama3.2:3b",
+      "qwen3:8b",
+      "qwen2.5:7b",
+      "qwen2.5:3b",
+      "deepseek-r1:7b",
+      "orieg/gemma3-tools:4b-ft"
+    ],
+    "ollama": {
+      "base_url": "http://127.0.0.1:11434/v1",
+      "api_key_env": "OLLAMA_API_KEY",
+      "api_key_value": "ollama-local"
+    },
+    "context_window": 16384,
+    "timeout_sec": 900
+  }
+}

@@ -1,0 +1,16 @@
+# Appended to DSH_HOME/cordis.patch.yml by setup_deepseek_harness.py (Ollama-only log lab).
+- id: web
+  name: '@deepseek-ai/dsh-web'
+  config:
+    searchProvider: !!js undefined
+    fetchProvider: http
+- id: agent-preset-registry
+  name: '@deepseek-ai/dsh-agent-preset-registry'
+  config:
+    default: log-troubleshoot
+- id: preset-standard
+  name: '@deepseek-ai/dsh-agent-preset'
+  disabled: true
+- id: preset-ptc
+  name: '@deepseek-ai/dsh-agent-preset'
+  disabled: true

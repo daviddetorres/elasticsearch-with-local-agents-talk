@@ -1,0 +1,44 @@
+# DeepSeek Harness (dsh) — agent orchestrator with web UI.
+#
+# Role in the stack:
+#   - Runs @deepseek-ai/dsh `web` on port 3080 (chat + tool loop)
+#   - Calls Ollama for LLM turns; es_cli tool runs ES|QL via Elastic CLI
+#
+# Volume paths are relative to this file (compose/), so restart works without LAB_DIR env:
+#   .. → /workspace (repo root)
+#   ./dsh-entrypoint.sh → bootstrap script
+#
+# In-container URLs use Docker DNS (elasticsearch, ollama), not 127.0.0.1.
+
+services:
+  deepseek-harness:
+    image: node:22-bookworm-slim
+    container_name: ${DEEPSEEK_HARNESS_CONTAINER:-dsh-local}
+    networks:
+      - elastic-local
+    working_dir: /workspace
+    ports:
+      - "127.0.0.1:${DEEPSEEK_HARNESS_WEB_PORT:-3080}:3080"
+    environment:
+      ES_URL: http://elasticsearch:9200
+      KIBANA_URL: http://kibana:5601
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-changeme}
+      ELASTIC_CLI_CONFIG_FILE: /workspace/config/elastic-cli/elasticrc.yml
+      LAB_DIR: /workspace
+      OLLAMA_BASE_URL: http://ollama:11434/v1
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-ollama-local}
+      DSH_HOME: /workspace/.dsh-benchmark
+      DSH_WEB_PORT: "3080"
+      DEEPSEEK_HARNESS_WEB_PORT: ${DEEPSEEK_HARNESS_WEB_PORT:-3080}
+      DSH_PERMISSION_MODE: ${DEEPSEEK_HARNESS_PERMISSION_MODE:-workspace-write}
+      DSH_DOCUMENTS_DIRECTORY: /workspace/dsh-documents
+    volumes:
+      - ..:/workspace
+      - ./dsh-entrypoint.sh:/agents/dsh-entrypoint.sh:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+      # Kibana is not required for harness ES|QL benchmarks; UI optional for humans
+    entrypoint: ["/bin/bash", "/agents/dsh-entrypoint.sh"]

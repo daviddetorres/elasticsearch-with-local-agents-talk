@@ -1,0 +1,6 @@
+stack.env
+.dsh-benchmark/
+dsh-documents/
+config/elastic-cli/elasticrc.yml
+reports/
+scripts/__pycache__/

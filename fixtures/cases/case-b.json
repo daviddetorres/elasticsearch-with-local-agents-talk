@@ -1,0 +1,23 @@
+{
+  "case_id": "b",
+  "title": "K8s checkout — cart-db memory leak OOMKill",
+  "index": "bench-case-b",
+  "data_view_name": "Lab Case B — cart-db OOMKill (K8s)",
+  "services": ["shop", "cart", "cart-db"],
+  "root_cause_service": "cart-db",
+  "symptom_services": ["cart", "shop"],
+  "correct_answer": "cart-db",
+  "logging_model": "cart-db pod leaks heap memory until kubelet OOMKills it (reason OOMKilled, exit 137); cart logs 503 when cart-db is unavailable; shop logs 502/504 when cart fails.",
+  "discoverable_signals": [
+    "kubernetes.container.status.last_terminated.reason OOMKilled on cart-db kubelet logs and KSM state_container docs",
+    "kubernetes.container.memory.usage.bytes ramps toward limit on cart-db before OOM; drops after restart",
+    "kubernetes.container.memory.limit.bytes 512Mi on cart-db (state_container / KSM)",
+    "cart ERROR rows name cart-db upstream; shop ERROR rows name cart",
+    "Post-OOM kubelet logs: Started container cart-db, readiness probe succeeded"
+  ],
+  "expected_error_count_min": {
+    "cart": 10,
+    "shop": 5,
+    "cart-db": 0
+  }
+}
